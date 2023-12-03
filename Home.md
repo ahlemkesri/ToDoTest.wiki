@@ -49,7 +49,7 @@ Ce fichier models.py définit les modèles de données de l'application Django. 
 4. Les autres champs comme title, description, complete, created, due_date, et order stockent des informations spécifiques à chaque tâche.
 5. La classe Meta spécifie l'ordre par défaut pour les requêtes de tâches.
 
-``from django.db import models
+`from django.db import models
 `from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 `class UserManager(BaseUserManager):
     `def create_user(self, email, **extra_fields):
@@ -73,7 +73,7 @@ Ce fichier models.py définit les modèles de données de l'application Django. 
     `is_staff = models.BooleanField(default=False)`
 
     `USERNAME_FIELD = 'email'
-    `REQUIRED_FIELDS = []  # Ajoutez les champs supplémentaires requis ici
+    `REQUIRED_FIELDS = [] 
     `objects = UserManager()
 
     `def __str__(self):
