@@ -31,72 +31,72 @@ Cette configuration Django indique au framework comment se connecter à une base
 Ce fichier models.py définit les modèles de données de l'application Django. Voici une brève explication :
 
 > UserManager :
-Gère la création d'utilisateurs et de super-utilisateurs.
-La méthode create_user crée un utilisateur normal avec une adresse e-mail.
-La méthode create_superuser crée un super-utilisateur avec des privilèges administratifs.
+1. Gère la création d'utilisateurs et de super-utilisateurs.
+2. La méthode create_user crée un utilisateur normal avec une adresse e-mail.
+3. La méthode create_superuser crée un super-utilisateur avec des privilèges administratifs.
 
 > User :
-Modèle représentant un utilisateur personnalisé pour votre application.
-Utilise le modèle d'utilisateur abstrait fourni par Django (AbstractBaseUser et PermissionsMixin).
-Le champ email est utilisé comme nom d'utilisateur unique.
-created_at enregistre la date de création de l'utilisateur.
-is_staff indique si l'utilisateur a des privilèges de personnel (utilisateur du personnel).
+1. Modèle représentant un utilisateur personnalisé pour votre application.
+2. Utilise le modèle d'utilisateur abstrait fourni par Django (AbstractBaseUser et PermissionsMixin).
+3. Le champ email est utilisé comme nom d'utilisateur unique.
+4. created_at enregistre la date de création de l'utilisateur.
+5. is_staff indique si l'utilisateur a des privilèges de personnel (utilisateur du personnel).
 
 > Task :
-Modèle représentant une tâche dans la to-do list.
-user est une clé étrangère vers le modèle User, liant la tâche à un utilisateur.
-parent_task est une clé étrangère vers le modèle Task lui-même, permettant la création de tâches imbriquées.
-Les autres champs comme title, description, complete, created, due_date, et order stockent des informations spécifiques à chaque tâche.
-La classe Meta spécifie l'ordre par défaut pour les requêtes de tâches.
+1. Modèle représentant une tâche dans la to-do list.
+2. user est une clé étrangère vers le modèle User, liant la tâche à un utilisateur.
+3. parent_task est une clé étrangère vers le modèle Task lui-même, permettant la création de tâches imbriquées.
+4. Les autres champs comme title, description, complete, created, due_date, et order stockent des informations spécifiques à chaque tâche.
+5. La classe Meta spécifie l'ordre par défaut pour les requêtes de tâches.
 
-`from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-
-
-class UserManager(BaseUserManager):
-    def create_user(self, email, **extra_fields):
-        if not email:
-            raise ValueError("Email  required")
-        user = self.model(email=self.normalize_email(email), **extra_fields)
-        user.set_unusable_password()  # Définir un mot de passe non utilisable
-        user.save(using=self._db)
-        return user
-
-    def create_superuser(self, email, **extra_fields):
-        extra_fields.setdefault('is_staff', True)
-        extra_fields.setdefault('is_superuser', True)
-
-        return self.create_user(email, **extra_fields)
+``from django.db import models`
+`from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin`
 
 
-class User(AbstractBaseUser, PermissionsMixin, models.Model):
-    email = models.EmailField(unique=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    is_staff = models.BooleanField(default=False)
+`class UserManager(BaseUserManager):`
+    `def create_user(self, email, **extra_fields):`
+        `if not email:`
+            `raise ValueError("Email  required")`
+        `user = self.model(email=self.normalize_email(email), **extra_fields)`
+        `user.set_unusable_password()  # Définir un mot de passe non utilisable`
+        `user.save(using=self._db)`
+        `return user`
 
-    USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = []  # Ajoutez les champs supplémentaires requis ici
-    objects = UserManager()
+    `def create_superuser(self, email, **extra_fields):`
+        `extra_fields.setdefault('is_staff', True)`
+        `extra_fields.setdefault('is_superuser', True)`
 
-    def __str__(self):
-        return self.email
+        `return self.create_user(email, **extra_fields)`
 
 
-class Task(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
-    title = models.CharField(max_length=200)
-    description = models.TextField(null=True, blank=True)
-    complete = models.BooleanField(default=False)
-    created = models.DateTimeField(auto_now_add=True)
-    due_date = models.DateTimeField(null=True, blank=True)
-    parent_task = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subtasks')
-    order = models.PositiveIntegerField(default=0)
+`class User(AbstractBaseUser, PermissionsMixin, models.Model):`
+    `email = models.EmailField(unique=True)`
+    `created_at = models.DateTimeField(auto_now_add=True)`
+    `is_staff = models.BooleanField(default=False)`
 
-    def __str__(self):
-        return self.title
+    `USERNAME_FIELD = 'email'`
+    `REQUIRED_FIELDS = []  # Ajoutez les champs supplémentaires requis ici`
+    `objects = UserManager()`
 
-    class Meta:
-        ordering = ['complete', 'order']`
+    `def __str__(self):`
+        `return self.email`
+
+
+`class Task(models.Model):`
+    `user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)`
+    `title = models.CharField(max_length=200)`
+    `description = models.TextField(null=True, blank=True)`
+    `complete = models.BooleanField(default=False)`
+    `created = models.DateTimeField(auto_now_add=True)`
+    `due_date = models.DateTimeField(null=True, blank=True)`
+    `parent_task = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subtasks')`
+    `order = models.PositiveIntegerField(default=0)`
+
+    `def __str__(self):`
+        `return self.title`
+
+    `class Meta:`
+        `ordering = ['complete', 'order']``
 
 ## Authentication
 
@@ -107,10 +107,10 @@ class Task(models.Model):
 Le fichier backends.py contient un backend d'authentification personnalisé pour le modèle utilisateur Django. Voici une brève explication du contenu :
 
 > EmailBackend :
-Cette classe étend ModelBackend, le backend d'authentification par défaut de Django.
-La méthode authenticate est personnalisée pour rechercher un utilisateur par adresse e-mail plutôt que par nom d'utilisateur.
-La méthode get_user est également personnalisée pour récupérer un utilisateur par son identifiant.
-L'utilisation de get_user_model() assure la flexibilité en récupérant le modèle utilisateur spécifié dans les paramètres du projet Django.
+1. Cette classe étend ModelBackend, le backend d'authentification par défaut de Django.
+2. La méthode authenticate est personnalisée pour rechercher un utilisateur par adresse e-mail plutôt que par nom d'utilisateur.
+3. La méthode get_user est également personnalisée pour récupérer un utilisateur par son identifiant.
+4. L'utilisation de get_user_model() assure la flexibilité en récupérant le modèle utilisateur spécifié dans les paramètres du projet Django.
 
 Ce backend d'authentification permet à l'application d'authentifier les utilisateurs en utilisant leur adresse e-mail plutôt que leur nom d'utilisateur, offrant ainsi une méthode d'authentification personnalisée.
 
@@ -162,9 +162,9 @@ Ce fichier forms.py contient les formulaires Django qui définissent la manière
 
 > EmailAuthenticationForm :
 
-Formulaire pour l'authentification par e-mail.
-Contient un champ email pour saisir l'adresse e-mail.
-Utilise la méthode authenticate pour vérifier l'authenticité de l'utilisateur avec l'adresse e-mail fournie.
+1. Formulaire pour l'authentification par e-mail.
+2. Contient un champ email pour saisir l'adresse e-mail.
+3. Utilise la méthode authenticate pour vérifier l'authenticité de l'utilisateur avec l'adresse e-mail fournie.
 
 `class EmailAuthenticationForm(forms.Form):
     email = forms.EmailField()
@@ -181,9 +181,9 @@ Ce fichier views.py contient les vues Django qui définissent le comportement de
 
 > login_view :
 
-Gère la page de connexion.
-Utilise EmailAuthenticationForm pour authentifier les utilisateurs par e-mail.
-Si l'utilisateur est authentifié avec succès, le redirige vers la page des tâches (tasks).
+1. Gère la page de connexion.
+2. Utilise EmailAuthenticationForm pour authentifier les utilisateurs par e-mail.
+3. Si l'utilisateur est authentifié avec succès, le redirige vers la page des tâches (tasks).
 
 `def login_view(request):
     if request.method == 'POST':
