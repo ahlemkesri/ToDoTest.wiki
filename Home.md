@@ -49,52 +49,52 @@ Ce fichier models.py définit les modèles de données de l'application Django. 
 4. Les autres champs comme title, description, complete, created, due_date, et order stockent des informations spécifiques à chaque tâche.
 5. La classe Meta spécifie l'ordre par défaut pour les requêtes de tâches.
 
-``from django.db import models`
-`from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin`
-`class UserManager(BaseUserManager):`
-    `def create_user(self, email, **extra_fields):`
-        `if not email:`
-            `raise ValueError("Email  required")`
-        `user = self.model(email=self.normalize_email(email), **extra_fields)`
-        `user.set_unusable_password()  # Définir un mot de passe non utilisable`
-        `user.save(using=self._db)`
-        `return user`
+``from django.db import models
+`from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+`class UserManager(BaseUserManager):
+    `def create_user(self, email, **extra_fields):
+        `if not email:
+            `raise ValueError("Email  required")
+        `user = self.model(email=self.normalize_email(email), **extra_fields)
+        `user.set_unusable_password()  # Définir un mot de passe non utilisable
+        `user.save(using=self._db)
+        `return user
 
-    `def create_superuser(self, email, **extra_fields):`
-        `extra_fields.setdefault('is_staff', True)`
-        `extra_fields.setdefault('is_superuser', True)`
+    `def create_superuser(self, email, **extra_fields):
+        `extra_fields.setdefault('is_staff', True)
+        `extra_fields.setdefault('is_superuser', True)
 
-        `return self.create_user(email, **extra_fields)`
+        `return self.create_user(email, **extra_fields)
 
 
-`class User(AbstractBaseUser, PermissionsMixin, models.Model):`
-    `email = models.EmailField(unique=True)`
-    `created_at = models.DateTimeField(auto_now_add=True)`
+`class User(AbstractBaseUser, PermissionsMixin, models.Model):
+    `email = models.EmailField(unique=True)
+    `created_at = models.DateTimeField(auto_now_add=True)
     `is_staff = models.BooleanField(default=False)`
 
-    `USERNAME_FIELD = 'email'`
-    `REQUIRED_FIELDS = []  # Ajoutez les champs supplémentaires requis ici`
-    `objects = UserManager()`
+    `USERNAME_FIELD = 'email'
+    `REQUIRED_FIELDS = []  # Ajoutez les champs supplémentaires requis ici
+    `objects = UserManager()
 
-    `def __str__(self):`
-        `return self.email`
+    `def __str__(self):
+        `return self.email
 
 
-`class Task(models.Model):`
-    `user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)`
-    `title = models.CharField(max_length=200)`
-    `description = models.TextField(null=True, blank=True)`
-    `complete = models.BooleanField(default=False)`
-    `created = models.DateTimeField(auto_now_add=True)`
-    `due_date = models.DateTimeField(null=True, blank=True)`
-    `parent_task = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subtasks')`
-    `order = models.PositiveIntegerField(default=0)`
+`class Task(models.Model):
+    `user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    `title = models.CharField(max_length=200)
+    `description = models.TextField(null=True, blank=True)
+    `complete = models.BooleanField(default=False)
+    `created = models.DateTimeField(auto_now_add=True)
+    `due_date = models.DateTimeField(null=True, blank=True)
+    `parent_task = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subtasks')
+    `order = models.PositiveIntegerField(default=0)
 
-    `def __str__(self):`
-        `return self.title`
+    `def __str__(self):
+        `return self.title
 
     `class Meta:`
-        `ordering = ['complete', 'order']``
+        `ordering = ['complete', 'order']`
 
 ## Authentication
 
