@@ -261,6 +261,32 @@ def register_view(request):
 ```
 
 ## Gestion des Tasks
+### Bibliothèques et classes utilisées
+
+> ListView :
+
+1. Rôle : Affiche une liste d'objets d'un modèle spécifique.
+2. But : Fournit une vue paginée avec la liste des objets, généralement utilisée pour afficher plusieurs instances d'un modèle. 
+
+> DetailView :
+
+1. Rôle : Affiche les détails d'un objet d'un modèle spécifique.
+2. But : Fournit une vue détaillée d'une instance du modèle, souvent utilisée pour afficher les informations complètes d'un objet.
+
+> CreateView :
+
+1. Rôle : Gère la création d'un nouvel objet pour un modèle spécifique.
+2. But : Fournit une vue avec un formulaire pour créer une nouvelle instance du modèle.
+
+> UpdateView :
+
+1. Rôle : Gère la mise à jour d'un objet existant pour un modèle spécifique.
+2. But : Fournit une vue avec un formulaire pré-rempli pour mettre à jour les informations d'une instance existante du modèle.
+
+> DeleteView :
+
+1. Rôle : Gère la suppression d'un objet d'un modèle spécifique.
+2. But : Fournit une vue de confirmation pour supprimer une instance du modèle, avec une option pour confirmer ou annuler la suppression.
 
 ### Creation 
 
@@ -279,6 +305,7 @@ class TaskForm(forms.ModelForm):
 ```
 * views.py
 > La classe TaskCreate
+
 classe TaskCreate est une vue basée sur une classe qui utilise la bibliothèque Django et hérite de LoginRequiredMixin et CreateView. Elle est associée au modèle Task et utilise le formulaire TaskForm défini précédemment. Lorsqu'un formulaire est valide, elle associe la tâche à l'utilisateur actuel et utilise la méthode form_valid de la classe parente pour terminer le processus de création de la tâche. En cas de succès, elle redirige l'utilisateur vers la page des tâches (success_url).
 
 ```python
@@ -335,6 +362,7 @@ class TaskUpdate(LoginRequiredMixin, UpdateView):
 * views.py
 
 > La classe TaskDelete
+
  La classe TaskDelete est une vue basée sur une classe qui utilise la bibliothèque Django et hérite de LoginRequiredMixin et DeleteView. Elle est associée au modèle Task. Lorsqu'une tâche est supprimée avec succès, elle redirige l'utilisateur vers la page des tâches (success_url).
 
 * task_confirm_delete.html
@@ -471,6 +499,103 @@ cette page offre une expérience utilisateur complète avec des fonctionnalités
 {% endblock content %}
 ```
 
+## Envoi des E-mails
+
+* views.py
+
+> send_overdue_task_reminders
+
+Cette vue  envoie des rappels par e-mail pour les tâches en retard aux utilisateurs connectés. Elle utilise la fonction send_mail de Django et redirige ensuite les utilisateurs vers la page des tâches. Seuls les utilisateurs authentifiés peuvent accéder à cette fonction.
+
+```python
+@login_required
+def send_overdue_task_reminders(request):
+    print("Inside send_overdue_task_reminders")
+    overdue_tasks = Task.objects.filter(user=request.user, due_date__lt=timezone.now(), complete=False)
+
+    for task in overdue_tasks:
+        print(f"Task: {task.title}, Due Date: {task.due_date}, User Email: {task.user.email}")
+        subject = f"Reminder: Task overdue - {task.title}"
+        message = f"The task '{task.title}' is overdue. Please complete it as soon as possible."
+        from_email = task.user.email
+        recipient_list = [task.user.email]
+
+        send_mail(subject, message, from_email, recipient_list)
+
+    return redirect('tasks')
+```
+* settings.py
+
+
+Cela configure le backend d'e-mail de Django pour afficher les e-mails dans la console au lieu de les envoyer réellement
+
+`EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend" `
+
+> Resultat:
+
+`Inside send_overdue_task_reminders`
+`Task: eat, Due Date: 2023-12-02 15:35:00+00:00, User Email: kesriahlem@gmail.com`
+`Content-Type: text/plain; charset="utf-8"`
+`MIME-Version: 1.0`
+`Subject: Reminder: Task overdue - eat`
+`From: kesriahlem@gmail.com`
+`To: kesriahlem@gmail.com`
+`Date: Sat, 02 Dec 2023 16:58:39 -0000`
+`Message-ID: <170153631943.11512.7366371096904113354@NELI>`
+
+`The task 'eat' is overdue. Please complete it as soon as possible.`
+`-------------------------------------------------------------------------------`
+`[02/Dec/2023 17:58:39] "GET /send-overdue-reminders/ HTTP/1.1" 302 0`
+
+
+## Les url
+
+Ces configurations de urlpatterns définissent les URL pour les vues de  l'application Django. Voici un résumé des patterns et de leur utilité :
+
+> '/login/' :
+
+1. Pattern : Déclenche la vue login_view pour gérer l'authentification des utilisateurs.
+2. Nom : 'login'
+
+> '/register/' :
+
+1. Pattern : Déclenche la vue register_view pour gérer l'enregistrement des utilisateurs.
+2. Nom : 'register'
+
+> '/send-overdue-reminders/' :
+
+1. Pattern : Déclenche la vue send_overdue_task_reminders pour envoyer des rappels de tâches en retard.
+2. Nom : 'send_overdue_task_reminders'
+
+> '/logout/' :
+
+1. Pattern : Déclenche la vue LogoutView pour gérer la déconnexion des utilisateurs.
+2. Nom : 'logout'
+
+> '' :
+
+1. Pattern : Déclenche la vue TaskList pour afficher la liste des tâches.
+2. Nom : 'tasks'
+
+> '/task/[int:pk](javascript:void(0))/' :
+
+1. Pattern : Déclenche la vue TaskDetail pour afficher les détails d'une tâche spécifique.
+2. Nom : 'task'
+
+> '/create-task/' :
+
+1. Pattern : Déclenche la vue TaskCreate pour créer une nouvelle tâche.
+2. Nom : 'task-create'
+
+> '/task-update/[int:pk](javascript:void(0))/' :
+
+1. Pattern : Déclenche la vue TaskUpdate pour mettre à jour une tâche existante.
+2. Nom : 'task-update'
+
+> '/task-delete/[int:pk](javascript:void(0))/' :
+
+1. Pattern : Déclenche la vue TaskDelete pour supprimer une tâche spécifique.
+2. Nom : 'task-delete'
 
 
 
