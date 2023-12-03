@@ -205,3 +205,13 @@ Ce fichier views.py contient les vues Django qui définissent le comportement de
 `</form>`
 `<a href="{% url 'register' %}">Register </a>`
 `{% endblock content %}`
+
+```cpp
+#include <iostream>
+
+int main() {
+    // Affiche "Hello, World!" sur la console
+    std::cout << "Hello, World!" << std::endl;
+
+    return 0;
+}
