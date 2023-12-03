@@ -49,52 +49,53 @@ Ce fichier models.py définit les modèles de données de l'application Django. 
 4. Les autres champs comme title, description, complete, created, due_date, et order stockent des informations spécifiques à chaque tâche.
 5. La classe Meta spécifie l'ordre par défaut pour les requêtes de tâches.
 
-`from django.db import models
-`from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-`class UserManager(BaseUserManager):
-    `def create_user(self, email, **extra_fields):
-        `if not email:
-            `raise ValueError("Email  required")
-        `user = self.model(email=self.normalize_email(email), **extra_fields)
-        `user.set_unusable_password()  # Définir un mot de passe non utilisable
-        `user.save(using=self._db)
-        `return user
+```python
+from django.db import models
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 
-    `def create_superuser(self, email, **extra_fields):
-        `extra_fields.setdefault('is_staff', True)
-        `extra_fields.setdefault('is_superuser', True)
+class UserManager(BaseUserManager):
+    def create_user(self, email, **extra_fields):
+        if not email:
+            raise ValueError("Email required")
+        user = self.model(email=self.normalize_email(email), **extra_fields)
+        user.set_unusable_password()  # Définir un mot de passe non utilisable
+        user.save(using=self._db)
+        return user
 
-        `return self.create_user(email, **extra_fields)
+    def create_superuser(self, email, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
 
+        return self.create_user(email, **extra_fields)
 
-`class User(AbstractBaseUser, PermissionsMixin, models.Model):
-    `email = models.EmailField(unique=True)
-    `created_at = models.DateTimeField(auto_now_add=True)
-    `is_staff = models.BooleanField(default=False)`
+class User(AbstractBaseUser, PermissionsMixin, models.Model):
+    email = models.EmailField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_staff = models.BooleanField(default=False)
 
-    `USERNAME_FIELD = 'email'
-    `REQUIRED_FIELDS = [] 
-    `objects = UserManager()
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = []
+    objects = UserManager()
 
-    `def __str__(self):
-        `return self.email
+    def __str__(self):
+        return self.email
 
+class Task(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    title = models.CharField(max_length=200)
+    description = models.TextField(null=True, blank=True)
+    complete = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+    due_date = models.DateTimeField(null=True, blank=True)
+    parent_task = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subtasks')
+    order = models.PositiveIntegerField(default=0)
 
-`class Task(models.Model):
-    `user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
-    `title = models.CharField(max_length=200)
-    `description = models.TextField(null=True, blank=True)
-    `complete = models.BooleanField(default=False)
-    `created = models.DateTimeField(auto_now_add=True)
-    `due_date = models.DateTimeField(null=True, blank=True)
-    `parent_task = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subtasks')
-    `order = models.PositiveIntegerField(default=0)
+    def __str__(self):
+        return self.title
 
-    `def __str__(self):
-        `return self.title
+    class Meta:
+        ordering = ['complete', 'order']
 
-    `class Meta:`
-        `ordering = ['complete', 'order']`
 
 ## Authentication
 
@@ -112,27 +113,26 @@ Le fichier backends.py contient un backend d'authentification personnalisé pour
 
 Ce backend d'authentification permet à l'application d'authentifier les utilisateurs en utilisant leur adresse e-mail plutôt que leur nom d'utilisateur, offrant ainsi une méthode d'authentification personnalisée.
 
-`from django.contrib.auth.backends import ModelBackend`
-`from django.contrib.auth import get_user_model`
+````python
+from django.contrib.auth.backends import ModelBackend
+from django.contrib.auth import get_user_model
 
-`class EmailBackend(ModelBackend):`
-    `def authenticate(self, request, email=None, **kwargs):`
+class EmailBackend(ModelBackend):
+    def authenticate(self, request, email=None, **kwargs):
+        UserModel = get_user_model()
+        try:
+            user = UserModel.objects.get(email=email)
+        except UserModel.DoesNotExist:
+            return None
 
-        `UserModel = get_user_model()`
-        `try:`
-            `user = UserModel.objects.get(email=email)`
-        `except UserModel.DoesNotExist:`
-            `return None`
+        return user
 
-        `return user`
-
-    `def get_user(self, user_id):`
-
-        `UserModel = get_user_model()`
-        `try:`
-            `return UserModel.objects.get(pk=user_id)`
-        `except UserModel.DoesNotExist:`
-            `return None`
+    def get_user(self, user_id):
+        UserModel = get_user_model()
+        try:
+            return UserModel.objects.get(pk=user_id)
+        except UserModel.DoesNotExist:
+            return None
 
 * settings.py 
 
@@ -162,14 +162,15 @@ Ce fichier forms.py contient les formulaires Django qui définissent la manière
 2. Contient un champ email pour saisir l'adresse e-mail.
 3. Utilise la méthode authenticate pour vérifier l'authenticité de l'utilisateur avec l'adresse e-mail fournie.
 
-`class EmailAuthenticationForm(forms.Form):`
-    `email = forms.EmailField()`
+```python
+class EmailAuthenticationForm(forms.Form):
+    email = forms.EmailField()
 
-    `def authenticate(self, request, email=None):`
-        `user = authenticate(request, email=email)`
-        `if user is None:`
-            `raise forms.ValidationError("Les informations d'identification ne sont pas valides.")`
-        `return user`
+    def authenticate(self, request, email=None):
+        user = authenticate(request, email=email)
+        if user is None:
+            raise forms.ValidationError("Les informations d'identification ne sont pas valides.")
+        return user
 
 * views.py
 
@@ -181,37 +182,32 @@ Ce fichier views.py contient les vues Django qui définissent le comportement de
 2. Utilise EmailAuthenticationForm pour authentifier les utilisateurs par e-mail.
 3. Si l'utilisateur est authentifié avec succès, le redirige vers la page des tâches (tasks).
 
-`def login_view(request):`
-    `if request.method == 'POST':`
-        `form = EmailAuthenticationForm(request.POST)`
-        `if form.is_valid():`
-            `email = form.cleaned_data['email']`
-            `user = form.authenticate(request, email=email)`
-            `login(request, user)`
-            `return redirect('tasks')`
-    `else:`
-        `form = EmailAuthenticationForm()`
-    `return render(request, 'base/login.html', {'form': form})`
+```python
+def login_view(request):
+    if request.method == 'POST':
+        form = EmailAuthenticationForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data['email']
+            user = form.authenticate(request, email=email)
+            login(request, user)
+            return redirect('tasks')
+    else:
+        form = EmailAuthenticationForm()
+    return render(request, 'base/login.html', {'form': form})
+
 
 * login.html
 
-`{% extends 'base/main.html' %}`
-`{% block content %}`
-`<h1>Login</h1>`
-`<form method="post" action="{% url 'login' %}">`
-  `{% csrf_token %}`
-  `{{form.email}}`
-  `<input type="submit" value="Login">`
-`</form>`
-`<a href="{% url 'register' %}">Register </a>`
-`{% endblock content %}`
+```html
+{% extends 'base/main.html' %}
+{% block content %}
+<h1>Login</h1>
+<form method="post" action="{% url 'login' %}">
+  {% csrf_token %}
+  {{form.email}}
+  <input type="submit" value="Login">
+</form>
+<a href="{% url 'register' %}">Register </a>
+{% endblock content %}
 
-```cpp
-#include <iostream>
 
-int main() {
-    // Affiche "Hello, World!" sur la console
-    std::cout << "Hello, World!" << std::endl;
-
-    return 0;
-}
