@@ -114,7 +114,7 @@ Le fichier backends.py contient un backend d'authentification personnalisé pour
 
 Ce backend d'authentification permet à l'application d'authentifier les utilisateurs en utilisant leur adresse e-mail plutôt que leur nom d'utilisateur, offrant ainsi une méthode d'authentification personnalisée.
 
-````python
+```python
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth import get_user_model
 
@@ -134,7 +134,6 @@ class EmailBackend(ModelBackend):
             return UserModel.objects.get(pk=user_id)
         except UserModel.DoesNotExist:
             return None
-
 ```
 
 * settings.py 
