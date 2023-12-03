@@ -11,7 +11,7 @@ La commande  est utilisée pour installer le module Python appelé "mysqlclient"
 
 * Configurer Django Settings 
 
-Cette configuration Django indique au framework comment se connecter à une base de données MySQL nommée "todolist" en utilisant l'utilisateur "todolist" et le mot de passe "amchiche09". La base de données est hébergée localement sur le port 3306.
+Cette configuration Django indique au framework comment se connecter à labase de données MySQL nommée "todolist" en utilisant l'utilisateur "todolist" et le mot de passe "amchiche09". La base de données est hébergée localement sur le port 3306.
 ***
 
 
@@ -140,15 +140,15 @@ class EmailBackend(ModelBackend):
 
 > AUTH_USER_MODEL = 'base.User' :
 
-Cette ligne indique à Django d'utiliser le modèle User situé dans l'application base comme modèle d'utilisateur personnalisé. Cela signifie que vous avez défini votre propre modèle utilisateur personnalisé appelé User dans le fichier models.py de l'application base.
+Cette ligne indique à Django d'utiliser le modèle User situé dans l'application base comme modèle d'utilisateur personnalisé.
 
 > AUTHENTICATION_BACKENDS = ['base.backends.EmailBackend'] :
 
-Cette ligne spécifie le backend d'authentification à utiliser. Dans ce cas, vous avez créé un backend personnalisé appelé EmailBackend dans le fichier backends.py de l'application base. Ce backend utilise l'adresse e-mail comme identifiant unique pour l'authentification.
+Cette ligne spécifie le backend d'authentification à utiliser. 
 
 > LOGIN_URL = 'login' :
 
-Cela indique à Django l'URL où rediriger les utilisateurs non authentifiés lorsqu'ils essaient d'accéder à une vue nécessitant une authentification. Dans ce cas, les utilisateurs seront redirigés vers l'URL associée à la vue de connexion, qui est 'login' selon le fichier urls.py.
+Cela indique à Django l'URL où rediriger les utilisateurs non authentifiés lorsqu'ils essaient d'accéder à une vue nécessitant une authentification.
 
 `AUTH_USER_MODEL = 'base.User'`
 `AUTHENTICATION_BACKENDS = ['base.backends.EmailBackend']`
@@ -177,7 +177,7 @@ class EmailAuthenticationForm(forms.Form):
 
 * views.py
 
-Ce fichier views.py contient les vues Django qui définissent le comportement de votre application en réponse aux requêtes de l'utilisateur. Voici une explication concise de la vue de connexion:
+Ce fichier views.py contient les vues Django qui définissent le comportement de  l'application en réponse aux requêtes de l'utilisateur. Voici une explication concise de la vue de connexion:
 
 > login_view :
 
@@ -201,10 +201,10 @@ def login_view(request):
 
 * login.html
 
-1. * Page de connexion avec un formulaire d'e-mail.
-2. * Utilisation de jetons CSRF pour la sécurité.
-3. * Possibilité de passer à la page d'inscription via un lien.
-4. * Intégration avec la mise en page de base.
+1. Page de connexion avec un formulaire d'e-mail.
+2. Utilisation de jetons CSRF pour la sécurité.
+3. Possibilité de passer à la page d'inscription via un lien.
+4. Intégration avec la mise en page de base.
 
 ```html
 {% extends 'base/main.html' %}
