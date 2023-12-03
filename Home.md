@@ -95,6 +95,7 @@ class Task(models.Model):
 
     class Meta:
         ordering = ['complete', 'order']
+```
 
 
 ## Authentication
@@ -133,6 +134,7 @@ class EmailBackend(ModelBackend):
             return UserModel.objects.get(pk=user_id)
         except UserModel.DoesNotExist:
             return None
+```
 
 * settings.py 
 
@@ -171,6 +173,7 @@ class EmailAuthenticationForm(forms.Form):
         if user is None:
             raise forms.ValidationError("Les informations d'identification ne sont pas valides.")
         return user
+```
 
 * views.py
 
@@ -194,7 +197,7 @@ def login_view(request):
     else:
         form = EmailAuthenticationForm()
     return render(request, 'base/login.html', {'form': form})
-
+```
 
 * login.html
 
@@ -209,5 +212,6 @@ def login_view(request):
 </form>
 <a href="{% url 'register' %}">Register </a>
 {% endblock content %}
+```
 
 
