@@ -1,6 +1,6 @@
 
 ***
-**# Documentation du code **
+# Documentation du code
 ## Définition des models et configuration de la BDD 
 
 * Installer MySQL Python Connector:
@@ -51,8 +51,6 @@ Ce fichier models.py définit les modèles de données de l'application Django. 
 
 ``from django.db import models`
 `from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin`
-
-
 `class UserManager(BaseUserManager):`
     `def create_user(self, email, **extra_fields):`
         `if not email:`
@@ -114,28 +112,27 @@ Le fichier backends.py contient un backend d'authentification personnalisé pour
 
 Ce backend d'authentification permet à l'application d'authentifier les utilisateurs en utilisant leur adresse e-mail plutôt que leur nom d'utilisateur, offrant ainsi une méthode d'authentification personnalisée.
 
-`from django.contrib.auth.backends import ModelBackend
-from django.contrib.auth import get_user_model
+`from django.contrib.auth.backends import ModelBackend`
+`from django.contrib.auth import get_user_model`
 
+`class EmailBackend(ModelBackend):`
+    `def authenticate(self, request, email=None, **kwargs):`
 
-class EmailBackend(ModelBackend):
-    def authenticate(self, request, email=None, **kwargs):
+        `UserModel = get_user_model()`
+        `try:`
+            `user = UserModel.objects.get(email=email)`
+        `except UserModel.DoesNotExist:`
+            `return None`
 
-        UserModel = get_user_model()
-        try:
-            user = UserModel.objects.get(email=email)
-        except UserModel.DoesNotExist:
-            return None
+        `return user`
 
-        return user
+    `def get_user(self, user_id):`
 
-    def get_user(self, user_id):
-
-        UserModel = get_user_model()
-        try:
-            return UserModel.objects.get(pk=user_id)
-        except UserModel.DoesNotExist:
-            return None`
+        `UserModel = get_user_model()`
+        `try:`
+            `return UserModel.objects.get(pk=user_id)`
+        `except UserModel.DoesNotExist:`
+            `return None`
 
 * settings.py 
 
@@ -151,10 +148,9 @@ Cette ligne spécifie le backend d'authentification à utiliser. Dans ce cas, vo
 
 Cela indique à Django l'URL où rediriger les utilisateurs non authentifiés lorsqu'ils essaient d'accéder à une vue nécessitant une authentification. Dans ce cas, les utilisateurs seront redirigés vers l'URL associée à la vue de connexion, qui est 'login' selon le fichier urls.py.
 
-`AUTH_USER_MODEL = 'base.User'
-AUTHENTICATION_BACKENDS = ['base.backends.EmailBackend']
-
-LOGIN_URL = 'login'`
+`AUTH_USER_MODEL = 'base.User'`
+`AUTHENTICATION_BACKENDS = ['base.backends.EmailBackend']`
+`LOGIN_URL = 'login'`
 
 * forms.py
 
@@ -166,14 +162,14 @@ Ce fichier forms.py contient les formulaires Django qui définissent la manière
 2. Contient un champ email pour saisir l'adresse e-mail.
 3. Utilise la méthode authenticate pour vérifier l'authenticité de l'utilisateur avec l'adresse e-mail fournie.
 
-`class EmailAuthenticationForm(forms.Form):
-    email = forms.EmailField()
+`class EmailAuthenticationForm(forms.Form):`
+    `email = forms.EmailField()`
 
-    def authenticate(self, request, email=None):
-        user = authenticate(request, email=email)
-        if user is None:
-            raise forms.ValidationError("Les informations d'identification ne sont pas valides.")
-        return user`
+    `def authenticate(self, request, email=None):`
+        `user = authenticate(request, email=email)`
+        `if user is None:`
+            `raise forms.ValidationError("Les informations d'identification ne sont pas valides.")`
+        `return user`
 
 * views.py
 
@@ -185,31 +181,27 @@ Ce fichier views.py contient les vues Django qui définissent le comportement de
 2. Utilise EmailAuthenticationForm pour authentifier les utilisateurs par e-mail.
 3. Si l'utilisateur est authentifié avec succès, le redirige vers la page des tâches (tasks).
 
-`def login_view(request):
-    if request.method == 'POST':
-        form = EmailAuthenticationForm(request.POST)
-        if form.is_valid():
-            email = form.cleaned_data['email']
-            user = form.authenticate(request, email=email)
-            login(request, user)
-            return redirect('tasks')
-    else:
-        form = EmailAuthenticationForm()
-
-    return render(request, 'base/login.html', {'form': form})`
+`def login_view(request):`
+    `if request.method == 'POST':`
+        `form = EmailAuthenticationForm(request.POST)`
+        `if form.is_valid():`
+            `email = form.cleaned_data['email']`
+            `user = form.authenticate(request, email=email)`
+            `login(request, user)`
+            `return redirect('tasks')`
+    `else:`
+        `form = EmailAuthenticationForm()`
+    `return render(request, 'base/login.html', {'form': form})`
 
 * login.html
-`{% extends 'base/main.html' %}
-{% block content %}
 
-<h1>Login</h1>
-
-<form method="post" action="{% url 'login' %}">
-  {% csrf_token %}
-  {{form.email}}
-  <input type="submit" value="Login">
-</form>
-
-<a href="{% url 'register' %}">Register </a>
-
-{% endblock content %}`
+`{% extends 'base/main.html' %}`
+`{% block content %}`
+`<h1>Login</h1>`
+`<form method="post" action="{% url 'login' %}">`
+  `{% csrf_token %}`
+  `{{form.email}}`
+  `<input type="submit" value="Login">`
+`</form>`
+`<a href="{% url 'register' %}">Register </a>`
+`{% endblock content %}`
