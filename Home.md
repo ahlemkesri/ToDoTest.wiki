@@ -1,3 +1,5 @@
+
+***
 **# Documentation du code **
 ## Définition des models et configuration de la BDD 
 
@@ -6,7 +8,7 @@ La commande  est utilisée pour installer le module Python appelé "mysqlclient"
 
 `pip install mysqlclient`
 
-* Configurer Django Settings
+* Configurer Django Settings *
 Cette configuration Django indique au framework comment se connecter à une base de données MySQL nommée "todolist" en utilisant l'utilisateur "todolist" et le mot de passe "amchiche09". La base de données est hébergée localement sur le port 3306.
 
 `DATABASES = {
